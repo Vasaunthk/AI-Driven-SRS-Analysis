@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requirement Change Analysis | Architecture Diagram</title>
+    <!-- Include Mermaid.js -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: { fontFamily: 'Inter' } });
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            max-width: 1200px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 28px;
+            text-align: center;
+            color: #0c4a6e;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        .mermaid-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+        .mermaid {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Requirement Change Analysis V6</h1>
+        <p class="subtitle">Platform Architecture & Data Flow Diagram</p>
+        <div class="mermaid-wrapper">
+            <div class="mermaid">
+
+graph TD
+    classDef client fill:#f0f9ff,stroke:#0369a1,stroke-width:2px,color:#0f172a,rx:8px,ry:8px,font-family:Inter;
+    classDef frontend fill:#ecfeff,stroke:#0891b2,stroke-width:2px,color:#0f172a,rx:8px,ry:8px,font-family:Inter;
+    classDef backend fill:#fefce8,stroke:#ca8a04,stroke-width:2px,color:#0f172a,rx:8px,ry:8px,font-family:Inter;
+    classDef database fill:#fcf5ff,stroke:#9333ea,stroke-width:2px,color:#0f172a,rx:8px,ry:8px,font-family:Inter;
+    classDef external fill:#fdf4ff,stroke:#c026d3,stroke-width:2px,color:#0f172a,rx:8px,ry:8px,font-family:Inter;
+    classDef security fill:#fff1f2,stroke:#e11d48,stroke-width:2px,color:#0f172a,rx:8px,ry:8px,font-family:Inter;
+
+    %% --------------------------------
+    %% Client & Frontend
+    %% --------------------------------
+    subgraph Client_Tier ["🖥️ Client Tier"]
+        Browser["User Browser"]
+    end
+    class Browser client;
+
+    subgraph Frontend_App ["🎨 Single Page Application (UI)"]
+        direction TB
+        SPA["V6 Frontend Core
+(HTML/JS/CSS)"]
+        AuthUI["Profile & Auth
+(Glassmorphism Form)"]
+        Dashboard["Analytics Dashboard
+(Live Stats)"]
+        UploadUI["SRS Upload Module"]
+        StateMan["State Management
+(DOM & Token Security)"]
+        
+        SPA --- AuthUI
+        SPA --- Dashboard
+        SPA --- UploadUI
+        AuthUI -.-> StateMan
+    end
+    class SPA,AuthUI,Dashboard,UploadUI,StateMan frontend;
+
+    Browser -->|Accesses Platform| SPA
+
+    %% --------------------------------
+    %% Backend APIs (FastAPI)
+    %% --------------------------------
+    subgraph Backend_Tier ["⚙️ Backend Microservices (FastAPI + Python)"]
+        API_Router["FastAPI Router
+(HTTP & REST)"]
+        
+        subgraph Security ["🔒 Security Layer"]
+            JWT_Auth["JWT Middleware
+(Session Validation)"]
+            Isolator["Tenant Isolator"]
+        end
+
+        subgraph Controllers ["🧠 Core Business Logic"]
+            Analysis_Controller["SRS Comparison
+Controller"]
+            Profile_Manager["User & Auth
+Manager"]
+        end
+
+        API_Router --> JWT_Auth
+        JWT_Auth --> Isolator
+        Isolator --> Analysis_Controller
+        Isolator --> Profile_Manager
+    end
+    class API_Router,Analysis_Controller,Profile_Manager backend;
+    class JWT_Auth,Isolator security;
+
+    UploadUI -->|POST /analyze (Old vs New SRS)| API_Router
+    AuthUI -->|POST /login, /register, /delete| API_Router
+    Dashboard -->|GET /history| API_Router
+
+    %% --------------------------------
+    %% Intelligence Layer
+    %% --------------------------------
+    subgraph AI_Engine ["🤖 Intelligence Layer"]
+        NLP_Module["NLP Extraction
+Engine"]
+        ML_Model["ML Predictor
+Services"]
+        
+        Analysis_Controller --> NLP_Module
+        Analysis_Controller --> ML_Model
+    end
+    class NLP_Module,ML_Model backend;
+
+    %% --------------------------------
+    %% Third-Party Services
+    %% --------------------------------
+    subgraph External_Services ["🌍 External Cloud Services"]
+        Gemini["Google Gemini API
+(LLM Analysis)"]
+        SMTP["SMTP Server
+(Email Verification)"]
+    end
+    class Gemini,SMTP external;
+
+    NLP_Module -->|Sends mapped SRS data| Gemini
+    Profile_Manager -->|Dispatches OTP emails| SMTP
+
+    %% --------------------------------
+    %% Data Persistence
+    %% --------------------------------
+    subgraph DB_Tier ["🗄️ Database Tier (SQLite / PostgreSQL)"]
+        Users_DB[("Users Table
+(bcrypt passwords)")]
+        History_DB[("Analysis History
+(Tenant Isolated)")]
+        
+        %% Relationships
+        Users_DB -.->|Cascade Delete
+1:N| History_DB
+    end
+    class Users_DB,History_DB database;
+
+    Profile_Manager -->|Write/Wipe| Users_DB
+    Analysis_Controller -->|Log Result| History_DB
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

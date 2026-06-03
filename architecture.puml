@@ -1,0 +1,192 @@
+@startuml Requirement_Change_Analysis_Architecture
+
+' ============================================================
+'  THEME & GLOBAL STYLING
+' ============================================================
+!theme plain
+skinparam backgroundColor #0D1117
+skinparam defaultFontName  "Segoe UI"
+skinparam defaultFontSize  13
+skinparam defaultFontColor #E6EDF3
+
+skinparam ArrowColor        #58A6FF
+skinparam ArrowThickness    1.8
+skinparam ArrowFontColor    #8B949E
+skinparam ArrowFontSize     11
+
+skinparam TitleFontName     "Segoe UI"
+skinparam TitleFontSize     22
+skinparam TitleFontColor    #E6EDF3
+skinparam TitleBorderColor  #30363D
+
+skinparam NoteBorderColor   #30363D
+skinparam NoteBackgroundColor #161B22
+skinparam NoteFontColor     #8B949E
+
+' ── Packages / Rectangles ──────────────────────────────────
+skinparam PackageBackgroundColor #161B22
+skinparam PackageBorderColor     #30363D
+skinparam PackageBorderThickness 1.5
+skinparam PackageFontColor       #79C0FF
+skinparam PackageFontSize        13
+skinparam PackageFontStyle       bold
+
+' ── Components ─────────────────────────────────────────────
+skinparam ComponentBackgroundColor #1C2128
+skinparam ComponentBorderColor     #388BFD
+skinparam ComponentBorderThickness 1.5
+skinparam ComponentFontColor       #E6EDF3
+skinparam ComponentFontSize        12
+skinparam ComponentShadowing       true
+
+' ── Actors ─────────────────────────────────────────────────
+skinparam ActorBackgroundColor #1C2128
+skinparam ActorBorderColor     #58A6FF
+skinparam ActorFontColor       #E6EDF3
+
+' ── Databases ──────────────────────────────────────────────
+skinparam DatabaseBackgroundColor #1C2128
+skinparam DatabaseBorderColor     #A371F7
+skinparam DatabaseFontColor       #E6EDF3
+
+title Requirement Change Analysis V6 — Platform Architecture\n<size:12><color:#8B949E>Architecture Pattern: Multi-Tier SPA + AI-Augmented Microservices</color></size>
+
+' ============================================================
+'  ACTORS
+' ============================================================
+actor "  End User  " as User #1C2128
+
+' ============================================================
+'  TIER 1 — CLIENT / PRESENTATION LAYER
+' ============================================================
+package "🎨  Presentation Tier  (Client Browser — Static SPA)" #161B22 {
+
+    component "V6 Frontend\n(HTML / JS / CSS)" as FE_Core         #1C2128
+    component "Login & Register\nForms" as FE_Auth                 #1C2128
+    component "Analytics\nDashboard" as FE_Dashboard               #1C2128
+    component "SRS Upload\nModule" as FE_Upload                    #1C2128
+    component "Profile &\nAccount Settings" as FE_Profile          #1C2128
+    component "History\nViewer" as FE_History                      #1C2128
+    component "State Manager\n(JWT + DOM Wipe)" as FE_State        #1C2128
+
+    FE_Core     --> FE_Auth
+    FE_Core     --> FE_Dashboard
+    FE_Core     --> FE_Upload
+    FE_Core     --> FE_Profile
+    FE_Core     --> FE_History
+    FE_Auth     ..> FE_State : "token lifecycle"
+    FE_Profile  ..> FE_State : "logout / wipe"
+}
+
+note bottom of FE_State
+  On logout: clears localStorage,
+  scrubs DOM, invalidates JWT.
+  Prevents ghost-data leakage.
+end note
+
+User --> FE_Core : "HTTP :3005\n(static server)"
+
+' ============================================================
+'  TIER 2 — API GATEWAY + SECURITY LAYER
+' ============================================================
+package "🔒  API Gateway + Security Layer  (FastAPI — :8000)" #161B22 {
+
+    component "FastAPI Router\napp.main" as GW                  #1C2128
+    component "CORS\nMiddleware" as CORS                         #1C2128
+    component "JWT Auth\nMiddleware" as JWT                      #1C2128
+    component "Tenant\nIsolator" as TenantIso                   #1C2128
+
+    GW     --> CORS
+    CORS   --> JWT
+    JWT    --> TenantIso
+}
+
+FE_Auth     --> GW : "POST /api/auth/register\nPOST /api/auth/login\nPOST /api/auth/change-password\nDELETE /api/auth/delete-account"
+FE_Upload   --> GW : "POST /api/analysis/analyze\nPOST /api/documents/upload"
+FE_Dashboard--> GW : "GET  /api/history"
+FE_History  --> GW : "GET  /api/history/{id}\nDELETE /api/history/{id}"
+FE_Profile  --> GW : "POST /api/auth/forgot-password\nPOST /api/auth/reset-password"
+
+' ============================================================
+'  TIER 3 — BUSINESS LOGIC / MICROSERVICES LAYER
+' ============================================================
+package "⚙️  Application Tier  (Business Logic Microservices)" #161B22 {
+
+    component "Auth Router\napi/auth.py" as AUTH_CTRL            #1C2128
+    component "Analysis Router\napi/analysis.py" as ANALYSIS_CTRL #1C2128
+    component "Documents Router\napi/documents.py" as DOCS_CTRL  #1C2128
+    component "History Router\napi/history.py" as HIST_CTRL      #1C2128
+}
+
+TenantIso --> AUTH_CTRL
+TenantIso --> ANALYSIS_CTRL
+TenantIso --> DOCS_CTRL
+TenantIso --> HIST_CTRL
+
+' ============================================================
+'  TIER 4 — SERVICES / INTELLIGENCE LAYER
+' ============================================================
+package "🤖  Intelligence Layer  (AI + ML Services)" #161B22 {
+
+    component "NLP Engine\nnlp_engine.py\n─────────\n• tokenise SRS text\n• diff old vs new\n• tag Added / Deleted / Modified" as NLP  #1C2128
+    component "ML Predictor\nml_predictor.py\n─────────\n• Risk Level\n• Volatility %\n• Cost Increase %\n• Time Delay (days)" as ML    #1C2128
+    component "AI Agent\nai_agent.py\n─────────\n• Build Gemini prompt\n• Stream insights\n• Return narrative" as AI_AGENT             #1C2128
+    component "Email Service\nemail_service.py\n─────────\n• OTP generation\n• SMTP dispatch\n• Password-reset flow" as EMAIL           #1C2128
+}
+
+ANALYSIS_CTRL --> NLP       : "diff(old_srs, new_srs)"
+ANALYSIS_CTRL --> ML        : "predict(metrics)"
+ANALYSIS_CTRL --> AI_AGENT  : "generate_insights(diff)"
+AUTH_CTRL     --> EMAIL     : "send_otp(email)"
+
+' ============================================================
+'  TIER 5 — EXTERNAL CLOUD SERVICES
+' ============================================================
+package "🌍  External Cloud Services" #161B22 {
+
+    component "Google Gemini\nFlash 1.5 API\n(LLM)" as GEMINI    #1C2128
+    component "SMTP Server\n(Gmail / App Password)" as SMTP       #1C2128
+}
+
+AI_AGENT --> GEMINI : "HTTPS: structured prompt\n← narrative insights"
+EMAIL    --> SMTP   : "SMTP TLS :587\n← delivery receipt"
+
+' ============================================================
+'  TIER 6 — DATA PERSISTENCE LAYER
+' ============================================================
+package "🗄️  Data Persistence Tier  (SQLite via SQLAlchemy ORM)" #161B22 {
+
+    database "users\n────\nid PK\nemail (unique)\npassword_hash (bcrypt)\nreset_token\nreset_token_expiration" as DB_Users      #1C2128
+    database "analysis_history\n────\nid PK\nuser_id FK → users.id\nproject_name\nold_version_name\nnew_version_name\ncomplexity  team_size\nsprint_velocity\nadded_count  deleted_count\nmodified_count\nadded_requirements (JSON)\ndeleted_requirements (JSON)\nmodified_requirements (JSON)\nrisk_level  volatility\ncost_increase_pct\ntime_delay_days\nai_insights (TEXT)" as DB_History  #1C2128
+}
+
+AUTH_CTRL     --> DB_Users    : "INSERT / SELECT / DELETE\n(CASCADE wipes history)"
+ANALYSIS_CTRL --> DB_History  : "INSERT full result"
+HIST_CTRL     --> DB_History  : "SELECT / DELETE (by user_id)"
+
+DB_Users ..> DB_History : "1 ──< N\nCASCADE DELETE\n(account termination)"
+
+' ============================================================
+'  LEGEND / ARCHITECTURE NOTE
+' ============================================================
+note as LEGEND
+  <b><color:#79C0FF>Architecture Pattern</color></b>
+
+  <b>Primary:</b>  Multi-Tier (N-Tier) Architecture
+    • Tier 1 — Presentation   (SPA / static frontend)
+    • Tier 2 — API Gateway    (FastAPI + security middleware)
+    • Tier 3 — Application    (REST microservice controllers)
+    • Tier 4 — Intelligence   (NLP · ML · AI agent · Email)
+    • Tier 5 — External SaaS  (Gemini LLM · SMTP)
+    • Tier 6 — Data           (SQLite / SQLAlchemy ORM)
+
+  <b>Secondary patterns applied:</b>
+    • Single Page Application  (SPA) on the frontend
+    • REST API  (HTTP verbs + JSON payloads)
+    • JWT-based Stateless Auth (Bearer tokens)
+    • Thin Controller / Fat Service  (routers delegate to services)
+    • Multi-Tenant Isolation   (row-level user_id filtering)
+    • Cascade Delete           (referential data hygiene)
+end note
+
+@enduml

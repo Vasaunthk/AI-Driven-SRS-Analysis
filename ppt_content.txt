@@ -1,0 +1,35 @@
+﻿=== SLIDE 1 ===
+AI-Based Patient Query & Appointment Booking System
+Team Members:Bhavadeep O
+
+=== SLIDE 2 ===
+Problem Statement:
+The existing patient appointment booking systems in many healthcare facilities are inefficient, relying on manual or basic digital methods that lead to scheduling conflicts, long waiting times, and poor resource utilization. These systems lack intelligence to handle uncertainties such as patient no-shows, uneven appointment distribution, and dynamic changes in doctor availability. Additionally, there is no mechanism to analyze historical data to improve scheduling decisions, resulting in reduced patient satisfaction and operational inefficiencies. Hence, there is a need for an intelligent, reliable, and scalable system that can automate appointment scheduling while incorporating predictive capabilities to enhance overall healthcare service delivery.
+Objective:
+The objective of this system is to design and develop an efficient patient appointment booking system using a Hybrid Model (Rule-Based + Random Forest) that ensures accurate scheduling and intelligent decision-making.
+To implement a rule-based system for managing appointment slots, doctor availability, and conflict-free scheduling.
+To utilize Random Forest for predicting patient no-shows and improving appointment allocation.
+To reduce patient waiting time and optimize doctor utilization through smart scheduling.
+To enable data-driven decision-making by analyzing historical appointment data.
+To improve patient satisfaction by providing a smooth, reliable, and efficient booking experience.
+
+=== SLIDE 3 ===
+Suitable Maintenance Process Model: Rule-Based + Random Forest
+Justification:The Hybrid Model (Rule-Based + Random Forest) is the most suitable for an AI-based patient appointment booking system because:
+The system requires strict scheduling accuracy, which is best handled by rule-based logic for managing doctor availability, time slots, and conflict-free bookings.
+At the same time, healthcare data involves uncertainty (no-shows, delays, patient behavior), where Random Forest provides intelligent predictions and improves decision-making.
+The model supports a layered approach: core booking remains stable using rules, while the ML component continuously enhances performance through predictions and data-driven insights.
+It enables progressive feature enhancement: basic booking ΓåÆ no-show prediction ΓåÆ smart slot recommendation ΓåÆ waiting time estimation ΓåÆ resource optimization.
+Random Forest can be retrained with new patient data without affecting the rule-based scheduling system, ensuring continuous improvement without system disruption.
+The hybrid approach effectively combines reliability (rule-based) and adaptability (machine learning), making it ideal for real-world healthcare environments.
+It also allows incorporation of feedback from doctors and patients to refine prediction accuracy and improve overall system efficiency over time.
+
+=== SLIDE 4 ===
+Functional Documentation
+
+=== SLIDE 5 ===
+RMMM PLAN
+
+=== SLIDE 6 ===
+Test Case Document
+

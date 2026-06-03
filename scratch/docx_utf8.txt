@@ -1,0 +1,56 @@
+FUNCTIONAL DOCUMENT
+1. Introduction
+Sprint 2 of the AI-Driven Requirement Change Analysis System focuses on enhancing the core functionalities developed in Sprint 1. This sprint emphasizes implementing requirement change detection logic, enabling document uploads, providing summarized insights, and supporting sprint progress monitoring. These features collectively contribute to improving automation, accuracy, and visibility in Agile project environments, enabling project stakeholders to make informed decisions with minimal manual effort.
+2. Product Goal
+The primary goal of Sprint 2 is to strengthen the system's analytical capabilities by introducing automated requirement change detection, structured summaries, and progress tracking mechanisms. By automating the comparison of requirement documents and presenting clear, actionable insights, the system aims to enhance decision-making, significantly reduce manual effort in requirement analysis, and improve overall project management efficiency for Agile development teams.
+3. Demography (Users, Location)
+Users
+Target Users:
+Product Owners
+Scrum Masters
+Developers
+User Characteristics:
+Familiar with Agile methodology
+Basic to intermediate technical knowledge
+Require quick and accurate analytical insights into requirement changes across document versions
+Target Location:
+Software development teams across various industries
+Agile-based organizations
+4. Business Processes
+User Authentication
+Secure login mechanism ensuring only authorized personnel access the system.
+Requirement Document Upload
+Allows users to upload previous and current versions of requirement documents.
+Requirement Change Detection
+Automated comparison of uploaded documents to identify added, deleted, and modified requirements.
+Requirement Change Summary
+Generation of summarized reports presenting quantified change metrics.
+Sprint Progress Monitoring
+Real-time tracking of task completion and sprint velocity for Scrum Masters.
+5. Features:
+5.1. Requirement Change Detection (US#4)
+Description
+This feature implements the core analytical functionality of the system by comparing two requirement documents and automatically identifying added, deleted, and modified requirements. Using TF-IDF vectorization and Cosine Similarity, the system performs a precise, automated comparison that eliminates the need for manual review. This ensures both accuracy and efficiency in the requirement change detection process, forming the foundational layer upon which all subsequent analysis modules operate.
+User Story
+As a Developer, I want to implement requirement change detection logic so that the system can identify differences between requirement document versions.
+5.2. Upload Requirement Document Versions (US#7)
+Description
+This feature provides the primary data entry mechanism for the system, enabling users to upload both previous and current versions of requirement documents. The system supports industry-standard file formats including .pdf, .docx, and .txt. Uploaded documents undergo format validation, are stored securely, and are staged for downstream processing by the change detection and analysis modules. This feature ensures a seamless and reliable data ingestion pipeline for the entire system workflow.
+User Story
+As a Product Owner, I want to upload different versions of requirement documents so that the system can analyze changes between them.
+5.3. View Requirement Change Summary (US#5)
+Description
+This feature presents a clear and structured summary of the detected requirement changes, including quantified counts of added, deleted, and modified requirements. By aggregating the comparison results into an accessible report, this feature enables Product Owners and other stakeholders to rapidly assess the scope and impact of requirement changes without examining the raw documents. This facilitates more efficient and informed decision-making throughout the project lifecycle.
+User Story
+As a Product Owner, I want to view a summarized report of requirement changes so that I can understand the impact on the project.
+5.4. Monitor Sprint Progress (US#8)
+Description
+This feature equips Scrum Masters with the tools necessary to monitor sprint progress in real time. By tracking task completion, sprint velocity, and identifying delays, the dashboard provides a comprehensive view of the sprint's operational status. This visibility enables proactive management, timely corrective action, and ensures that all planned user stories are completed within the defined sprint timeline, supporting better sprint planning and execution.
+User Story
+As a Scrum Master, I want to monitor sprint progress so that tasks are completed within the defined sprint timeline.
+6. Authorization Matrix
+7. Assumptions
+Users are expected to upload valid, well-structured requirement documents in the supported formats (.pdf, .docx, .txt).
+The system is assumed to process uploaded documents without encountering critical errors or data corruption.
+A stable and reliable system environment is presumed to be available throughout the sprint lifecycle.
+All users are expected to adhere to Agile development practices and project management standards.
